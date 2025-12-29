@@ -26,6 +26,7 @@ public class EmployeeController {
 	
 	@Autowired
 	private EmployeeService service;
+	
 	@PostMapping()
 	public ResponseEntity<Employeedto> create(@Valid @RequestBody Employeedto dto){
 		return ResponseEntity.ok(service.createEmployee(dto));
@@ -58,16 +59,5 @@ public class EmployeeController {
 	return ResponseEntity.noContent().build();
 	   
    }
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
 
 }
