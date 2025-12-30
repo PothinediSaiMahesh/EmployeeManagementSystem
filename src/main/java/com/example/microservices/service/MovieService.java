@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.microservices.entity.Movie;
+import com.example.microservices.exception.InvalidDataException;
+import com.example.microservices.exception.NotFoundException;
 import com.example.microservices.repo.MovieRepository;
 
 @Service
@@ -22,7 +24,7 @@ public class MovieService {
 	
 	public Movie create(Movie movie) {
 		if(movie == null) {
-			throw new RuntimeException("Movie not found");
+			throw new InvalidDataException("Invalid Movie");
 			
 		}
 		return repo.save(movie);
@@ -32,7 +34,7 @@ public class MovieService {
 	//2)fetch
 	
 	public Movie read(Long id) {
-		return repo.findById(id).orElseThrow(() -> new RuntimeException("Movie not found"));
+		return repo.findById(id).orElseThrow(() -> new NotFoundException("Movie not found"+id));
 		
 	}
 	
@@ -46,9 +48,9 @@ public class MovieService {
 	public Movie update(Long id,Movie update) {
 		
 		if(id==null|| update ==null) {
-			throw new RuntimeException("Invalid Movie");
+			throw new InvalidDataException("Invalid Movie");
 		}
-		 Movie movie = repo.findById(id).orElseThrow(() -> new RuntimeException("Movie not found"));
+		 Movie movie = repo.findById(id).orElseThrow(() -> new NotFoundException("Movie not found with id  "+id));
 		
 		 movie.setId(update.getId());
 		 movie.setName(update.getName());
@@ -62,7 +64,7 @@ public class MovieService {
 		if(repo.existsById(id)) {
 			repo.deleteById(id);
 		}else 
-			throw new RuntimeException("Movie not found");
+			throw new NotFoundException("Movie not found with id");
 	}
 	
 	

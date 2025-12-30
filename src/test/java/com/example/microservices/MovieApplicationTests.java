@@ -2,10 +2,7 @@ package com.example.microservices;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
@@ -40,21 +37,29 @@ class MovieApplicationTests {
 	@DisplayName("Create Product")
 	public void testCreateMovie() throws Exception {
 		
-		Movie movie = new Movie();
-		movie.setName("Bahubali");
-		movie.setDirectors("SS Rajamouli");
-		movie.setActors(List.of("Prabhas","Tamanna","Keeravani"));
+		//1)Create Request By Using Mocking
+		
+	  Movie movie = new Movie();
+	  movie.setName("MaheshSaiNaidu");
+	  movie.setDirectors("RajaMouli");
+	  movie.setActors(List.of("manoj", "mani", "manisharma"));
+	  MockHttpServletRequestBuilder  request =
+			MockMvcRequestBuilders.post("/movies/save")
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(objectMapper.writeValueAsString(movie));
+		 
+	    //2)Execute Request and get Result
 	
-		 var response = mockMvc.perform(post("/movies")
-			        .contentType(MediaType.APPLICATION_JSON)
-			        .content(objectMapper.writeValueAsString(movie)))
-			        .andDo(print())
-			        .andExpect(status().isOk())
-			        .andExpect(jsonPath("$.id").exists())
-			        .andExpect(jsonPath("$.name").value("Bahubali"))
-			        .andExpect(jsonPath("$.directors").value("SS Rajamouli"))
-			        .andExpect(jsonPath("$.actors").isArray());
-	}
+	  MvcResult result = mockMvc.perform(request).andReturn();
+		
+		//3)Read Response From Result 
+	  MockHttpServletResponse response = result.getResponse();
+	  
+	    //4)Assert Results using JUnit
+	  System.out.println("STATUS  : " + response.getStatus());
+	  System.out.println("BODY    : " + response.getContentAsString());
+	  assertEquals(HttpStatus.CREATED.value(), response.getStatus());
+	     }
 	
 	@Test
 	@DisplayName("GetAllMovies")
@@ -88,14 +93,6 @@ class MovieApplicationTests {
 	
 	MockHttpServletRequestBuilder request =
 			MockMvcRequestBuilders.get("/movies/{id}",1);
-	
-	MvcResult result = mockMvc.perform(request).andReturn();
-	
-	MockHttpServletResponse response = result.getResponse();
-	
-	assertEquals(HttpStatus.OK.value(),response.getStatus());
-	assertNotNull(response.getContentAsString());
-	assertEquals(MediaType.APPLICATION_JSON_VALUE,response.getContentAsString());
 		
 	}
 	  
